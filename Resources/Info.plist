@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key><string>Attention Dash</string>
+    <key>CFBundleName</key><string>Attention Dash</string>
+    <key>CFBundleExecutable</key><string>AttentionDash</string>
+    <key>CFBundleIdentifier</key><string>local.attentiondash.mac</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Attention Dash checks the active Chrome tab to measure time by site. Domains and optional titles stay on this Mac. Incognito windows are skipped.</string>
+</dict>
+</plist>

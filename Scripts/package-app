@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mode=release
+if [[ "${1:-}" == "--debug" ]]; then mode=debug; fi
+Scripts/swift build -c "$mode"
+app="dist/Attention Dash.app"
+contents="$app/Contents"
+mkdir -p "$contents/MacOS" "$contents/Resources" .build/AppIcon.iconset
+cp Resources/Info.plist "$contents/"
+cp ".build/$mode/AttentionDash" "$contents/MacOS/"
+cat Sources/AttentionDash/ClockArt.swift Scripts/Icon.swift > .build/DrawIcon.swift
+Scripts/swift .build/DrawIcon.swift .build/AppIcon.iconset
+iconutil -c icns .build/AppIcon.iconset -o "$contents/Resources/AppIcon.icns"
+codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime --entitlements Resources/AttentionDash.entitlements "$app"
+codesign --verify --strict "$app"
+echo "Built $PWD/$app"

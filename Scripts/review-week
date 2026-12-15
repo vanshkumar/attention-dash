@@ -1,0 +1,39 @@
+#!/bin/bash
+# A read-only health check. Never print an activity, date, title, URL, rule, app, or domain.
+set -eu
+file="$HOME/Library/Application Support/Attention Dash/activity.sqlite3"
+if [[ -f "$file" ]]; then
+    sqlite3 -readonly -line "$file" <<'SQL'
+.timeout 1200
+WITH bounds AS (
+  SELECT unixepoch('now') - 978307200 AS finish
+), recent AS (
+  SELECT max(start,finish-604800) AS a, min(end,finish) AS b,
+         json_extract(CAST(payload AS TEXT),'$.edits.category') IS NOT NULL AS corrected,
+         json_extract(CAST(payload AS TEXT),'$.source.bundle')='manual' AS manual,
+         json_extract(CAST(payload AS TEXT),'$.source.domain') IS NOT NULL AS has_site
+  FROM sessions, bounds
+  WHERE end > finish - 604800 AND start < finish
+), activity AS (
+  SELECT *, a - lag(b) OVER (ORDER BY a) AS gap FROM recent
+)
+SELECT count(*) AS sessions,
+       coalesce(round(sum(b-a)/3600,2),0) AS recorded_hours,
+       coalesce(sum(corrected),0) AS category_overrides,
+       coalesce(sum(manual),0) AS manual_entries,
+       coalesce(sum(has_site),0) AS site_sessions,
+       coalesce(sum(gap BETWEEN 300 AND 1800),0) AS gaps_5_to_30_minutes,
+       coalesce(sum(gap < -0.001),0) AS overlaps
+FROM activity;
+SQL
+else
+    echo "No local history database yet."
+fi
+if pid="$(pgrep -o -x AttentionDash 2>/dev/null)"; then
+    echo "Current process resource usage"
+    ps -p "$pid" -o etime,time,%cpu,rss
+elif [[ $? -eq 1 ]]; then
+    echo "Attention Dash is not running."
+else
+    echo "Process status unavailable. Could not read the macOS process list."
+fi
